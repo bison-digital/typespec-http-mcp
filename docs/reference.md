@@ -367,6 +367,18 @@ this emitter's business.
 
 Remedy: add a doc comment, or `@summary`.
 
+### `invalid-tool-annotations`
+
+An operation's `x-mcp-annotations` can't be read as tool hints: it isn't an object, it holds a key
+other than `destructiveHint` and `openWorldHint`, a value isn't `true` or `false`, it states
+`readOnlyHint` or `idempotentHint`, which the method states (RFC 9110), it states
+`destructiveHint` for a GET or HEAD, which MCP reads only for a tool that isn't read-only, or it
+states `destructiveHint: false` for a DELETE, which removes what it targets and so never only adds. The tool
+keeps the hints its method gives, so the MCP defaults stand where the stated ones would have.
+
+Remedy: state only `destructiveHint` and `openWorldHint`, each `true` or `false`, and change the
+method if it is the read-only or idempotent hint that is wrong.
+
 ### `runtime-module-removed`
 
 `runtime-module` is set, at the top level or for a service. **An error**, because the option's value

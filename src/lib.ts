@@ -311,6 +311,19 @@ const diagnostics = {
 		},
 	},
 	/**
+	 * An operation's `x-mcp-annotations` this emitter can't read as tool hints.
+	 *
+	 * A warning, as every diagnostic about the document is: an error would cost the whole OpenAPI
+	 * document over one operation. The tool keeps the hints its method gives, and this says the
+	 * stated ones were not read, since the MCP defaults stand in their place.
+	 */
+	"invalid-tool-annotations": {
+		severity: "warning",
+		messages: {
+			default: paramMessage`The x-mcp-annotations of '${"operationId"}' can't be read as tool hints: ${"problem"}. It may hold destructiveHint and openWorldHint, each true or false; readOnlyHint and idempotentHint come from the operation's method.`,
+		},
+	},
+	/**
 	 * A selected operation with nothing for a model to read.
 	 *
 	 * A model chooses a tool by its description. Fires only for SELECTED operations: an opinion about
@@ -364,6 +377,7 @@ type Diagnostics = {
 		readonly default: CallableMessage<["operationId", "status", "types"]>;
 	};
 	"headers-only-success": { readonly default: CallableMessage<["operationId"]> };
+	"invalid-tool-annotations": { readonly default: CallableMessage<["operationId", "problem"]> };
 	"tool-without-description": { readonly default: CallableMessage<["operationId"]> };
 	"shared-output-dir": { readonly default: CallableMessage<["emitter", "differing"]> };
 	"runtime-module-removed": { readonly default: CallableMessage<["value"]> };

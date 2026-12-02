@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import type { DiagnosticTarget, EmitContext } from "@typespec/compiler";
 import { emitFile, NoTarget, resolvePath } from "@typespec/compiler";
 import { getDoc, getSummary } from "@typespec/compiler";
+import { getExtensions } from "@typespec/openapi";
+import { ANNOTATIONS_EXTENSION, declaredHints } from "./annotations.js";
 import { emitHttpZod, type EmittedService } from "typespec-http-zod";
 import type { EmitterOptions } from "./lib.js";
 import { PACKAGE_NAME, reportDiagnostic } from "./lib.js";
@@ -200,6 +202,24 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 				continue;
 			}
 
+			/**
+			 * **What the method can't tell, as the operation states it.** Read from the extension
+			 * `@typespec/openapi3` publishes, so the tool list and the document say the same. One that
+			 * can't be read is warned of, and the operation stays on the surface with the method's
+			 * hints alone.
+			 */
+			const declared = declaredHints(
+				route.verb,
+				getExtensions(context.program, operation.operation).get(ANNOTATIONS_EXTENSION),
+			);
+			if ("problem" in declared) {
+				reportDiagnostic(context.program, {
+					code: "invalid-tool-annotations",
+					target: targetFor(emitted, route.operationId),
+					format: { operationId: route.operationId, problem: declared.problem },
+				});
+			}
+
 			const description = getDoc(context.program, operation.operation);
 			const title = getSummary(context.program, operation.operation);
 			const described = description !== undefined || title !== undefined;
@@ -247,6 +267,7 @@ export async function $onEmit(context: EmitContext): Promise<void> {
 				 * model reads. A title is for display and is absent unless the spec declares one.
 				 */
 				title,
+				hints: "hints" in declared ? declared.hints : {},
 			});
 		}
 

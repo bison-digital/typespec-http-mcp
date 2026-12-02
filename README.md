@@ -150,19 +150,36 @@ client that did not declare the extension is answered inline, as before. See
 Nothing is invented. Every field of a tool comes from something the document already states, or from
 a published specification:
 
-| tool field                   | derived from                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| `name`                       | the operation id the document publishes                                          |
-| `title`                      | `@summary`                                                                       |
-| `description`                | `@doc`                                                                           |
-| `inputSchema`                | the emitted Zod schema, **input** projection                                     |
-| `outputSchema`               | the body every 2xx and 3xx status shares, unless the tool may answer with a task |
-| `annotations.readOnlyHint`   | the method's safety, per IANA's HTTP Method Registry                             |
-| `annotations.idempotentHint` | the method's idempotence, same source                                            |
-| which operations are tools   | `@tag`, which `@typespec/openapi3` publishes                                     |
+| tool field                    | derived from                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `name`                        | the operation id the document publishes                                          |
+| `title`                       | `@summary`                                                                       |
+| `description`                 | `@doc`                                                                           |
+| `inputSchema`                 | the emitted Zod schema, **input** projection                                     |
+| `outputSchema`                | the body every 2xx and 3xx status shares, unless the tool may answer with a task |
+| `annotations.title`           | `@summary`, as `title`                                                           |
+| `annotations.readOnlyHint`    | the method's safety, per IANA's HTTP Method Registry                             |
+| `annotations.idempotentHint`  | the method's idempotence, same source                                            |
+| `annotations.destructiveHint` | `true` for DELETE; otherwise what the operation states in `x-mcp-annotations`    |
+| `annotations.openWorldHint`   | what the operation states in `x-mcp-annotations`                                 |
+| which operations are tools    | `@tag`, which `@typespec/openapi3` publishes                                     |
 
 There are **no decorators**. A decorator would let a spec state something the OpenAPI document
 cannot publish, so the emitted surface would enforce a rule no reader of the contract can see.
+
+What a method can't tell, whether a write only adds and whether a tool reaches beyond the service,
+an operation states in an OpenAPI extension, which the document publishes beside it:
+
+```tsp
+@put
+@summary("Shelve a book")
+@extension("x-mcp-annotations", #{ destructiveHint: false, openWorldHint: false })
+op shelveBook(@body book: Book): Book;
+```
+
+It may state `destructiveHint` and `openWorldHint`, each `true` or `false`, and nothing else:
+`readOnlyHint` and `idempotentHint` stay the method's, and a DELETE stays destructive
+([`invalid-tool-annotations`](docs/reference.md#invalid-tool-annotations)).
 
 ## Documentation
 

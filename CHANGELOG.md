@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.10.0] - 2026-12-02
+
+Upgrading: a tool whose operation has a `@summary` now carries it in `annotations.title` as well,
+so a snapshot of a tool list moves once. Nothing else changes unless an operation states
+`x-mcp-annotations`.
+
+### Added
+
+- **Tool hints the method can't tell, stated in the document.** An operation may state
+  `destructiveHint` and `openWorldHint` in an `x-mcp-annotations` extension, which
+  `@typespec/openapi3` publishes beside it, and its tool carries them over the hints its method
+  gives. `readOnlyHint` and `idempotentHint` stay the method's, and a DELETE stays destructive.
+
+  ```tsp
+  @put
+  @extension("x-mcp-annotations", #{ destructiveHint: false, openWorldHint: false })
+  op shelveBook(@body book: Book): Book;
+  ```
+
+- **`annotations.title`**, the same `@summary` text as the tool's `title`, for a client that reads
+  only the annotations.
+- **`invalid-tool-annotations`**, a warning, for an extension that can't be read as hints.
+
 ## [0.9.0] - 2026-11-14
 
 Upgrading: [what to check before you take this](docs/guides.md#to-090).

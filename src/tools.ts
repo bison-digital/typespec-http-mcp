@@ -8,7 +8,7 @@ import {
 	type RouteSchemaNames,
 	statusCodesOf,
 } from "typespec-http-zod";
-import { annotationsFor, type ToolAnnotations } from "./annotations.js";
+import { annotationsFor, type DeclaredHints, type ToolAnnotations } from "./annotations.js";
 import { bodyKindsOf, isJsonMediaType, membersOf } from "./bodies.js";
 import type { SecurityRequirement } from "./runtime.js";
 
@@ -39,7 +39,9 @@ function renderSecurity(requirements: readonly SecurityRequirement[]): string {
 
 /** The annotations as a TypeScript object literal, for the generated call site. */
 function renderAnnotations(annotations: ToolAnnotations): string {
-	const entries = Object.entries(annotations).map(([key, value]) => `${key}: ${String(value)}`);
+	const entries = Object.entries(annotations).map(
+		([key, value]) => `${key}: ${JSON.stringify(value)}`,
+	);
 	return `{ ${entries.join(", ")} }`;
 }
 
@@ -135,6 +137,8 @@ export interface ToolEntry {
 	readonly requirements: readonly SecurityRequirement[];
 	readonly description: string | undefined;
 	readonly title: string | undefined;
+	/** The hints the operation states in `x-mcp-annotations`, over those its method gives. */
+	readonly hints: DeclaredHints;
 }
 
 /**
@@ -571,7 +575,7 @@ export function renderTools(
 			${literal(entry.toolName)},
 			{${title}${description}
 				inputSchema: ${inputSchemaName(entry)},${outputSchema}
-				annotations: ${renderAnnotations(annotationsFor(entry.route.verb))},
+				annotations: ${renderAnnotations(annotationsFor(entry.route.verb, entry.hints, entry.title))},
 			},
 			async (${argumentName}, context) => {
 				const ctx = deps.context(context, ${literal(entry.route.authentication)});
