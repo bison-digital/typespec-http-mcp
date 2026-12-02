@@ -194,6 +194,34 @@ completed task's `result` as a 2026-07-28 tool result, which carries `resultType
 `tasks/get`. The conformance scenarios do not check it. Fixed before release, with the reference
 client's schema now asserted on every `runTool` result.
 
+### `0.10.0`, rehearsed with the SDK's client and two released client applications
+
+`typespec-http-mcp@0.10.0` was published to the rehearsal registry with
+`"typespec-http-zod": "^0.34.0"`. Resolved in a clean room: `typespec-http-zod@0.34.1`, `zod@4.6.7`,
+`@modelcontextprotocol/server@2.4.0`, `@modelcontextprotocol/client@2.4.0`,
+`@typespec/compiler@1.18.0`. A bookshop spec whose operations state `x-mcp-annotations`: a PUT
+`shelveBook` that only adds and stays in the shop, a GET `readShelf` that stays in the shop, a POST
+`createBook` that only adds and reaches the publisher, a DELETE `deleteBook` and a POST `tagBook`
+that state nothing.
+
+| step                                                                                | result                                                                                                           |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `tsp compile`, this emitter and `@typespec/openapi3`                                | exit 0; the document carries each `x-mcp-annotations` on its operation                                           |
+| `tsc` over the consumer, `strict` + `exactOptionalPropertyTypes` + `noUnusedLocals` | exit 0                                                                                                           |
+| control: a handler reads `input.titel`                                              | `TS2551`; restored, `cmp` clean, green                                                                           |
+| the SDK's client, `tools/list`                                                      | each tool's annotations as stated, beside the method's; the result passes `ListToolsResultSchema`                |
+| the SDK's client, `tools/call` `shelveBook` and `deleteBook`                        | answered                                                                                                         |
+| `@modelcontextprotocol/inspector@2.17.0`, `--cli`, `tools/list`                     | the same annotations                                                                                             |
+| a released client application, headless, on 2026-07-28                              | lists the five tools and calls three; its permission check is the same for all five, read-only included          |
+| the same application, interactive, its tool list                                    | `createBook` open-world and not destructive, `deleteBook` destructive, `readShelf` read-only, `shelveBook` plain |
+| `destructiveHint: false` on a DELETE, compiled alone                                | one `invalid-tool-annotations` warning saying why; the tool keeps `destructiveHint: true`                        |
+
+**What the interactive list shows, and what it doesn't.** It marks a hint only where a tool states it
+`true`: `tagBook`, which states nothing and so is destructive and open-world by MCP's defaults, is
+listed with no mark, the same as `shelveBook`, which states both `false`. So stating `false` changes
+nothing in that application's list; it matters to a client that applies the defaults the
+specification gives.
+
 ## The cross-package rehearsal, when the library moves too
 
 `typespec-http-mcp@0.1.0` needs `typespec-http-zod@0.25.0`, which introduced
