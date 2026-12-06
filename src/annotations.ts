@@ -101,11 +101,11 @@ export function declaredHints(
 /**
  * What this emitter states about a method, and what it deliberately leaves unsaid.
  *
- * - `readOnlyHint: true` for a safe method. **`false` is never written**: it is MCP's default, so
- *   writing it says nothing while implying the emitter knows something it does not.
- * - `idempotentHint` is written in BOTH directions, because the document's method makes both
- *   derivable. POST and PATCH are explicitly not idempotent, and saying so is a fact rather than a
- *   guess.
+ * - `readOnlyHint` and `idempotentHint` are written in BOTH directions, because the document's
+ *   method makes both derivable. A method that isn't safe asks for a change, and POST and PATCH are
+ *   explicitly not idempotent: saying so is a fact rather than a guess. `readOnlyHint: false` is
+ *   also MCP's default, but a tool list read without the defaults the specification gives would
+ *   otherwise say nothing about whether a tool writes.
  * - `destructiveHint: true` for DELETE only. **Omitted for POST and PATCH**, where MCP's default of
  *   `true` stands: the document gives no basis to contradict it, and an emitter must not invent one.
  * - `openWorldHint` is written only where the operation states it (`x-mcp-annotations`). Whether
@@ -129,7 +129,7 @@ export function annotationsFor(
 		openWorldHint?: boolean;
 	} = {};
 	if (title !== undefined) annotations.title = title;
-	if (SAFE.has(method)) annotations.readOnlyHint = true;
+	annotations.readOnlyHint = SAFE.has(method);
 	annotations.idempotentHint = IDEMPOTENT.has(method);
 	if (method === "delete") annotations.destructiveHint = true;
 	if (declared.destructiveHint !== undefined)

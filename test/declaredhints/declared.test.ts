@@ -48,7 +48,7 @@ describe("hints an operation states in x-mcp-annotations", () => {
 
 	it("writes a PUT's stated hints beside the method's, and its title", () => {
 		expect(annotationsOf(source, "shelveBook")).toBe(
-			'{ title: "Shelve a book", idempotentHint: true, destructiveHint: false, openWorldHint: false }',
+			'{ title: "Shelve a book", readOnlyHint: false, idempotentHint: true, destructiveHint: false, openWorldHint: false }',
 		);
 	});
 
@@ -60,14 +60,14 @@ describe("hints an operation states in x-mcp-annotations", () => {
 
 	it("takes a DELETE's stated destructiveHint when it agrees with the method", () => {
 		expect(annotationsOf(source, "deleteBook")).toBe(
-			'{ title: "Delete a book", idempotentHint: true, destructiveHint: true, openWorldHint: false }',
+			'{ title: "Delete a book", readOnlyHint: false, idempotentHint: true, destructiveHint: true, openWorldHint: false }',
 		);
 	});
 
 	/** Non-vacuity: an operation that states nothing gets the method's hints alone, as before. */
 	it("leaves a POST that states nothing with the method's hints alone, its title escaped", () => {
 		expect(annotationsOf(source, "createBook")).toBe(
-			'{ title: "Order a \\"new\\" book", idempotentHint: false }',
+			'{ title: "Order a \\"new\\" book", readOnlyHint: false, idempotentHint: false }',
 		);
 	});
 

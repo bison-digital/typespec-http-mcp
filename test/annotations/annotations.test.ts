@@ -70,8 +70,10 @@ describe("what the emitter states about a method matches what IANA publishes", (
 		const disagreements: string[] = [];
 		for (const verb of VERBS) {
 			const row = REGISTRY.find((entry) => entry.method === verb.toUpperCase());
-			const stated = annotationsFor(verb).readOnlyHint === true;
-			if (stated !== row?.safe) disagreements.push(`${verb}: emitter ${stated}, IANA ${row?.safe}`);
+			const stated = annotationsFor(verb).readOnlyHint;
+			if (stated !== row?.safe) {
+				disagreements.push(`${verb}: emitter ${String(stated)}, IANA ${String(row?.safe)}`);
+			}
 		}
 		expect(disagreements).toEqual([]);
 	});
@@ -109,8 +111,8 @@ describe("what the emitter deliberately does not state", () => {
 		}
 	});
 
-	it("writes readOnlyHint only when true, because false is MCP's default and says nothing", () => {
-		expect(annotationsFor("post").readOnlyHint).toBeUndefined();
+	it("writes readOnlyHint in both directions, so a tool that isn't read-only says so", () => {
+		expect(annotationsFor("post").readOnlyHint).toBe(false);
 		expect(annotationsFor("get").readOnlyHint).toBe(true);
 	});
 

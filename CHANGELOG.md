@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.0] - 2026-12-06
+
+Upgrading: a tool whose method isn't safe now carries `readOnlyHint: false`, so a snapshot of a tool
+list moves once. Read with MCP's defaults, every tool's hints are the same as before.
+
+### Changed
+
+- **`readOnlyHint` is written in both directions**, as `idempotentHint` already was: `true` for a
+  safe method and `false` for every other, from the method's safety (RFC 9110). `false` is MCP's
+  default, but a tool list read without the defaults the specification gives said nothing about
+  whether a tool writes.
+
 ## [0.10.0] - 2026-12-02
 
 Upgrading: a tool whose operation has a `@summary` now carries it in `annotations.title` as well,
