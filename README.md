@@ -22,7 +22,7 @@ pnpm add -D typespec-http-mcp @typespec/compiler @typespec/http @typespec/openap
 pnpm add @modelcontextprotocol/server zod
 ```
 
-Install the three `@typespec` packages at one version, 1.15 or later: left to a package manager,
+Install the three `@typespec` packages at one version, 1.18 or later: left to a package manager,
 `@typespec/openapi` is installed at its newest, which needs the newest compiler.
 
 ## What it emits, and what you write

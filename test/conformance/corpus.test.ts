@@ -3,7 +3,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compile, NodeHost } from "@typespec/compiler";
 import { beforeAll, describe, expect, it } from "vitest";
-import { corpusScenarios, packageRoot } from "./scenarios.js";
+import { corpusScenarios, packageRoot, projectOptionsOf } from "./scenarios.js";
 
 /**
  * **Every scenario `@typespec/http-specs` declares, emitted and COMPILED.**
@@ -35,6 +35,13 @@ const LIBRARY_REFUSES: Readonly<Record<string, string>> = {
 	 */
 	type__array: "typespec-http-zod/unpublishable-null",
 	type__union__discriminated: "typespec-http-zod/undeclared-discriminator",
+	/**
+	 * `@discriminated(#{ envelope: "none" })` on a union that `extends` a base, added with
+	 * `@typespec/http-specs` 0.1.0-alpha.46. Refused as its sibling above is, for openapi3's
+	 * `microsoft/typespec#7141`; its `Pet`, `PetBase`, `Cat` and `Dog`, declared in four sibling
+	 * namespaces, are also `duplicate-declaration`.
+	 */
+	type__union__discriminated__extends: "typespec-http-zod/undeclared-discriminator",
 };
 
 /**
@@ -74,6 +81,7 @@ beforeAll(async () => {
 	for (const { name, main } of corpusScenarios()) {
 		const dir = join(outputRoot, name);
 		const program = await compile(NodeHost, main, {
+			...(await projectOptionsOf(main)),
 			outputDir: dir,
 			emit: ["typespec-http-mcp"],
 			options: { "typespec-http-mcp": { "emitter-output-dir": dir } },

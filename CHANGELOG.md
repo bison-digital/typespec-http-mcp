@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.12.0] - 2026-12-10
+
+Breaking: TypeSpec 1.18 is required, and a tool's arguments change where `@typespec/openapi3` 1.18
+publishes a schema differently from 1.17. The validators come from `typespec-http-zod`'s TypeSpec
+1.18 release, whose changelog gives the detail.
+
+Upgrading: move `@typespec/compiler`, `@typespec/http`, `@typespec/openapi` and `@typespec/openapi3`
+to 1.18, and `zod` to 4.6.6 or later, then regenerate. If you publish OpenAPI 3.0 and a later
+version together and a tool's argument holds a tuple, the compile now fails with
+`typespec-http-zod/ambiguous-tuple`; keep one version in `openapi-versions`.
+
+### Changed, breaking
+
+- **Requires `typespec-http-zod` `^0.35.0`**, its TypeSpec 1.18 release, and pairs with
+  `typespec-hono` 0.32.0.
+- **TypeSpec 1.18 or later.** The `@typespec/compiler`, `@typespec/http` and `@typespec/openapi`
+  peers are `^1.18.0`.
+- **`zod` 4.6.6 or later.** Earlier versions can exhaust memory validating an oversized value
+  against a constrained collection,
+  [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), and a tool validates its
+  arguments with those collections' constraints wherever the spec states them.
+- **A tuple argument holds exactly as many values as it has positions.** At OpenAPI 3.1 each
+  position is checked too, so `[int32, string]` refuses `["b", 3]`. At 3.0, openapi3's default, any
+  values of the right length are accepted, as the 3.0 document states. A shorter or longer list is
+  refused at both.
+- **An enum member renamed with `@encodedName("application/json", ...)` is sent as that name.** A
+  tool refuses the member's value and its declared name, in a property, a query parameter or a
+  discriminator, and a default naming the member is applied as the encoded name.
+- **A named list model is declared once where a request does not reshape its element.** A create
+  body holding `model Tags is Tag[]` refers to `tagsSchema`, and `tagsCreateSchema` is not declared,
+  where the create leaves `Tag` as it is. Where the create reshapes `Tag`, the list is `TagsCreate`,
+  as before.
+
+Each of these holds for a tool's published `inputSchema` as for its validator: an argument one
+accepts, the other accepts.
+
 ## [0.11.0] - 2026-12-06
 
 Upgrading: a tool whose method isn't safe now carries `readOnlyHint: false`, so a snapshot of a tool
@@ -219,7 +255,7 @@ new corpus arm hold every tool signature identical to the server handler's.
 - **Bytes under any media type are a tool result, and `binary-tool-output` is removed.** Under an
   `image/*` or `audio/*` type they are that block; under any other, such as `application/pdf` or
   `application/octet-stream`, an embedded resource: `{ type: "resource", resource: { uri, mimeType,
-blob } }`, its `uri` `resource://tool-response/<operationId>`. The specification requires a URI and
+  blob } }`, its `uri` `resource://tool-response/<operationId>`. The specification requires a URI and
   does not require that it resolve, and lets a tool embed a resource under a custom scheme (PR 415
   made that its intent). 0.1.0 refused such an operation with `binary-tool-output`; it joins
   `TOOL_NAMES` and `Tools`, so a handler object that `satisfies` `Tools` needs a handler for it. One
@@ -234,7 +270,7 @@ blob } }`, its `uri` `resource://tool-response/<operationId>`. The specification
   0.28.0: a result answered as an embedded resource, and a request body refused with
   `binary-tool-input`, where it was taken as a string argument and answered as text.
 - **A response header declared with `@encode` takes its encoded type**: `@encode(seconds, int32)
-retryAfter: duration` is a `number`, where it was a `string`, which is what its schema checks.
+  retryAfter: duration` is a `number`, where it was a `string`, which is what its schema checks.
 - **The validators move from `typespec-http-zod` 0.26.0 to 0.28.0**, so 0.27.0's changes arrive too:
   a declared integer width is enforced (`z.int32()`), so a tool argument outside it is refused, and a
   `@pattern` is compiled with the Unicode flag. See [To 0.2.0](docs/guides.md#to-020).

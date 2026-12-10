@@ -3,7 +3,7 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compile, NodeHost } from "@typespec/compiler";
 import { beforeAll, describe, expect, it } from "vitest";
-import { corpusScenarios, packageRoot } from "./scenarios.js";
+import { corpusScenarios, packageRoot, projectOptionsOf } from "./scenarios.js";
 
 /**
  * **Every tool's signature IS the server handler's, over every scenario the corpus declares.**
@@ -40,6 +40,7 @@ beforeAll(async () => {
 		const dir = join(outputRoot, name);
 		const shared = { "emitter-output-dir": dir };
 		const program = await compile(NodeHost, main, {
+			...(await projectOptionsOf(main)),
 			outputDir: dir,
 			emit: ["typespec-hono", "typespec-http-mcp"],
 			options: { "typespec-hono": shared, "typespec-http-mcp": shared },
